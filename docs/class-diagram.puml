@@ -1,0 +1,217 @@
+@startuml FLC_ClassDiagram
+' ---------- look & feel ----------
+skinparam dpi 120
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam defaultFontSize 12
+skinparam nodesep 20
+skinparam ranksep 40
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #222222
+  ArrowColor #555555
+}
+skinparam package {
+  BackgroundColor #FAFAFA
+  BorderColor #888888
+}
+
+left to right direction
+title Furzefield Leisure Centre — Class Diagram
+
+' ===================== UI =====================
+package "ui" as UI {
+  class Main {
+    +main(args: String[]): void
+    +run(): void
+  }
+  class AppContext {
+    +seeded(): AppContext
+  }
+  class ConsolePrinter {
+    +printLessons(...)
+    +printBookings(...)
+    +printReviews(...)
+    +printAttendanceReport(...)
+    +printIncomeReport(...)
+  }
+  Main --> AppContext
+  Main ..> ConsolePrinter
+}
+
+' ===================== SERVICE =====================
+package "service" as SERVICE {
+  class TimetableService {
+    +viewByDay(d: Day): List<Lesson>
+    +viewByExercise(name: String): List<Lesson>
+    +viewByWeekend(w: int): List<Lesson>
+  }
+  class BookingService {
+    +book(memberId, lessonId): Booking
+    +changeBooking(bookingId, newLessonId): Booking
+    +cancel(bookingId): void
+    +listActiveForMember(memberId): List<Booking>
+    +hasConflict(m, l): boolean
+  }
+  class ReviewService {
+    +addReview(memberId, lessonId, rating, text): Review
+    +listReviewsForLesson(lessonId): List<Review>
+  }
+  class ReportService {
+    +buildAttendanceReport(upto): List<Row>
+    +buildIncomeReport(upto): List<Row>
+    +findHighestIncomeExercise(upto): Optional<Row>
+  }
+}
+
+AppContext --> TimetableService
+AppContext --> BookingService
+AppContext --> ReviewService
+AppContext --> ReportService
+
+' ===================== REPOSITORY =====================
+package "repository" as REPO {
+  abstract class "InMemoryRepository<T>" as InMemoryRepository {
+    -store: Map<String,T>
+    -idExtractor: Function<T,String>
+    +save(e: T): T
+    +findById(id): Optional<T>
+    +findAll(): Collection<T>
+    +deleteById(id): void
+    +count(): int
+  }
+  class MemberRepository
+  class ExerciseRepository {
+    +findByNameIgnoreCase(n): Optional<Exercise>
+  }
+  class LessonRepository {
+    +findByDay(d): List<Lesson>
+    +findByExerciseName(n): List<Lesson>
+    +findByWeekend(w): List<Lesson>
+  }
+  class BookingRepository {
+    +findActiveByMember(m): List<Booking>
+    +findActiveByLesson(l): List<Booking>
+  }
+  class ReviewRepository {
+    +findByLesson(l): List<Review>
+    +findByMember(m): List<Review>
+    +existsForMemberAndLesson(m, l): boolean
+  }
+
+  InMemoryRepository <|-- MemberRepository
+  InMemoryRepository <|-- ExerciseRepository
+  InMemoryRepository <|-- LessonRepository
+  InMemoryRepository <|-- BookingRepository
+  InMemoryRepository <|-- ReviewRepository
+}
+
+TimetableService ..> LessonRepository
+BookingService ..> BookingRepository
+BookingService ..> LessonRepository
+BookingService ..> MemberRepository
+ReviewService ..> ReviewRepository
+ReviewService ..> MemberRepository
+ReviewService ..> LessonRepository
+ReportService ..> LessonRepository
+
+' ===================== MODEL =====================
+package "model" as MODEL {
+
+  class Member {
+    -id: String
+    -name: String
+    -email: String
+  }
+
+  class Exercise {
+    -name: String
+    -price: double
+  }
+
+  class Lesson {
+    +MAX_CAPACITY = 4
+    -id: String
+    -weekendNumber: int
+    +availableSeats(): int
+    +isFull(): boolean
+    +hasMember(m): boolean
+    +addMember(m): void
+    +removeMember(m): void
+    +addReview(r): void
+    +averageRating(): double
+    +income(): double
+  }
+
+  class Booking {
+    -id: String
+    -createdAt: LocalDateTime
+    +isActive(): boolean
+    +setLesson(l): void
+    +setStatus(s): void
+  }
+
+  class Review {
+    -id: String
+    -text: String
+    -createdAt: LocalDateTime
+  }
+
+  enum Day {
+    SATURDAY
+    SUNDAY
+  }
+  enum Timeslot {
+    MORNING
+    AFTERNOON
+    EVENING
+  }
+  enum Rating {
+    VERY_DISSATISFIED (1)
+    DISSATISFIED (2)
+    OK (3)
+    SATISFIED (4)
+    VERY_SATISFIED (5)
+  }
+  enum BookingStatus {
+    ACTIVE
+    CANCELLED
+    CHANGED
+  }
+
+  ' --- model associations ---
+  Lesson "1" --> "1" Exercise
+  Lesson "1" o-- "0..4" Member : booked
+  Lesson "1" --> "*" Review
+  Booking "1" --> "1" Member
+  Booking "1" --> "1" Lesson
+  Review "1" --> "1" Member
+  Review "1" --> "1" Lesson
+  Lesson ..> Day
+  Lesson ..> Timeslot
+  Review ..> Rating
+  Booking ..> BookingStatus
+}
+
+' ===================== UTIL =====================
+class DataSeeder <<utility>> {
+  +seedAll(...): void
+}
+DataSeeder ..> AppContext : seeds
+
+' ===================== EXCEPTIONS (legend) =====================
+note as EXCEPTIONS #FFF8DC
+  <b>Business-rule exceptions</b>
+  (all extend RuntimeException,
+   thrown by services)
+  • LessonFullException
+  • TimeConflictException
+  • DuplicateBookingException
+  • BookingNotFoundException
+  • MemberNotAttendedException
+  • EntityNotFoundException
+end note
+
+@enduml
