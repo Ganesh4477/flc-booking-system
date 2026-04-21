@@ -118,6 +118,14 @@ public class Lesson {
         return exercise.getPrice() * bookedMembers.size();
     }
 
+    public int attendedCount() {
+        return reviews.size();
+    }
+
+    public double attendedIncome() {
+        return exercise.getPrice() * attendedCount();
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

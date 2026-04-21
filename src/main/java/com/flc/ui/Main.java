@@ -46,7 +46,7 @@ public class Main {
                     case "5" -> changeBooking();
                     case "6" -> cancelBooking();
                     case "7" -> listMemberBookings();
-                    case "8" -> addReview();
+                    case "8" -> attendLesson();
                     case "9" -> listLessonReviews();
                     case "10" -> printAttendanceReport();
                     case "11" -> printIncomeReport();
@@ -73,10 +73,10 @@ public class Main {
         printer.raw(" 5) Change an existing booking");
         printer.raw(" 6) Cancel a booking");
         printer.raw(" 7) List active bookings for a member");
-        printer.raw(" 8) Add a review for a lesson I attended");
+        printer.raw(" 8) Attend a lesson (add rating + review)");
         printer.raw(" 9) View reviews for a lesson");
-        printer.raw("10) REPORT: members per lesson per day + average rating");
-        printer.raw("11) REPORT: highest-income exercise");
+        printer.raw("10) REPORT: members attended per lesson per day + average rating (by month)");
+        printer.raw("11) REPORT: highest-income exercise (by month)");
         printer.raw("12) List all members");
         printer.raw("13) List all exercise types");
         printer.raw(" 0) Exit");
@@ -127,13 +127,12 @@ public class Main {
                 "Active bookings for member " + memberId);
     }
 
-    private void addReview() {
-        String memberId = prompt("Member ID: ");
-        String lessonId = prompt("Lesson ID attended: ");
+    private void attendLesson() {
+        String bookingId = prompt("Booking ID of the attended lesson (e.g. B0001): ");
         int rating = parseInt(prompt("Rating (1-5): "));
         String text = prompt("Review text: ");
-        var review = ctx.reviewService().addReview(memberId, lessonId, rating, text);
-        printer.info("Review recorded: " + review.getId());
+        var review = ctx.bookingService().attend(bookingId, rating, text);
+        printer.info("Attendance recorded; review saved: " + review.getId());
     }
 
     private void listLessonReviews() {
@@ -143,13 +142,13 @@ public class Main {
     }
 
     private void printAttendanceReport() {
-        int upto = parseInt(prompt("Include weekends up to (default 4): ", "4"));
-        printer.printAttendanceReport(ctx.reportService().buildAttendanceReport(upto), upto);
+        int month = parseInt(prompt("Enter month number (1 or 2): "));
+        printer.printAttendanceReport(ctx.reportService().buildMonthlyAttendanceReport(month), month);
     }
 
     private void printIncomeReport() {
-        int upto = parseInt(prompt("Include weekends up to (default 4): ", "4"));
-        printer.printIncomeReport(ctx.reportService().buildIncomeReport(upto), upto);
+        int month = parseInt(prompt("Enter month number (1 or 2): "));
+        printer.printIncomeReport(ctx.reportService().buildMonthlyIncomeReport(month), month);
     }
 
     private void listAllMembers() {
@@ -164,11 +163,6 @@ public class Main {
     private String prompt(String label) {
         System.out.print(label);
         return scanner.hasNextLine() ? scanner.nextLine() : "";
-    }
-
-    private String prompt(String label, String defaultValue) {
-        String v = prompt(label);
-        return (v == null || v.isBlank()) ? defaultValue : v;
     }
 
     private int parseInt(String s) {

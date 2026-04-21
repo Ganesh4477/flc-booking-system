@@ -4,6 +4,7 @@ import com.flc.exception.BookingNotFoundException;
 import com.flc.exception.DuplicateBookingException;
 import com.flc.exception.EntityNotFoundException;
 import com.flc.exception.LessonFullException;
+import com.flc.exception.MemberNotAttendedException;
 import com.flc.exception.TimeConflictException;
 import com.flc.model.Booking;
 import com.flc.model.BookingStatus;
@@ -11,6 +12,7 @@ import com.flc.model.Day;
 import com.flc.model.Exercise;
 import com.flc.model.Lesson;
 import com.flc.model.Member;
+import com.flc.model.Review;
 import com.flc.model.Timeslot;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -40,9 +42,9 @@ class BookingServiceTest extends ServiceTestBase {
     }
 
     @Test
-    void bookingCreatesActiveBookingAndSeatsMember() {
+    void bookingCreatesBookedStatusAndSeatsMember() {
         Booking b = bookingService.book("M001", "L001");
-        assertEquals(BookingStatus.ACTIVE, b.getStatus());
+        assertEquals(BookingStatus.BOOKED, b.getStatus());
         assertTrue(l1SatMorn.hasMember(alice));
         assertEquals(3, l1SatMorn.availableSeats());
     }
@@ -75,7 +77,7 @@ class BookingServiceTest extends ServiceTestBase {
     void noConflictDifferentTimeslot() {
         bookingService.book("M001", "L001");
         Booking b = bookingService.book("M001", "L002");
-        assertEquals(BookingStatus.ACTIVE, b.getStatus());
+        assertEquals(BookingStatus.BOOKED, b.getStatus());
     }
 
     @Test
@@ -87,10 +89,11 @@ class BookingServiceTest extends ServiceTestBase {
     }
 
     @Test
-    void changeBookingMovesMemberToNewLesson() {
+    void changeBookingMovesMemberAndFlipsStatusToChanged() {
         Booking b = bookingService.book("M001", "L001");
         Booking moved = bookingService.changeBooking(b.getId(), "L002");
         assertEquals("L002", moved.getLesson().getId());
+        assertEquals(BookingStatus.CHANGED, moved.getStatus());
         assertFalse(l1SatMorn.hasMember(alice));
         assertTrue(l2SatAft.hasMember(alice));
     }
@@ -158,5 +161,52 @@ class BookingServiceTest extends ServiceTestBase {
         bookingService.book("M003", "L001");
         bookingService.book("M004", "L001");
         assertTrue(l1SatMorn.isFull());
+    }
+
+    @Test
+    void attendFlipsStatusAndRecordsReview() {
+        Booking b = bookingService.book("M001", "L001");
+        Review review = bookingService.attend(b.getId(), 5, "Great class");
+        assertEquals(BookingStatus.ATTENDED, b.getStatus());
+        assertEquals(5, review.getRating().getValue());
+        assertEquals(1, l1SatMorn.attendedCount());
+    }
+
+    @Test
+    void attendCountedInChangedBooking() {
+        Booking b = bookingService.book("M001", "L001");
+        bookingService.changeBooking(b.getId(), "L002");
+        Review review = bookingService.attend(b.getId(), 4, "Nice");
+        assertEquals(BookingStatus.ATTENDED, b.getStatus());
+        assertEquals("L002", review.getLesson().getId());
+    }
+
+    @Test
+    void cannotAttendCancelledBooking() {
+        Booking b = bookingService.book("M001", "L001");
+        bookingService.cancel(b.getId());
+        assertThrows(IllegalStateException.class,
+                () -> bookingService.attend(b.getId(), 5, "x"));
+    }
+
+    @Test
+    void cannotAttendTwice() {
+        Booking b = bookingService.book("M001", "L001");
+        bookingService.attend(b.getId(), 4, "First");
+        assertThrows(IllegalStateException.class,
+                () -> bookingService.attend(b.getId(), 5, "Second"));
+    }
+
+    @Test
+    void attendUnknownBookingThrows() {
+        assertThrows(BookingNotFoundException.class,
+                () -> bookingService.attend("B9999", 5, "x"));
+    }
+
+    @Test
+    void attendRejectsRatingOutOfBounds() {
+        Booking b = bookingService.book("M001", "L001");
+        assertThrows(IllegalArgumentException.class,
+                () -> bookingService.attend(b.getId(), 6, "too high"));
     }
 }

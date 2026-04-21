@@ -1,5 +1,6 @@
 package com.flc.util;
 
+import com.flc.model.Booking;
 import com.flc.model.Day;
 import com.flc.model.Exercise;
 import com.flc.model.Lesson;
@@ -89,37 +90,41 @@ public final class DataSeeder {
                 {"M007", "L025"}, {"M008", "L025"},
                 {"M009", "L031"}, {"M010", "L031"}
         };
-        for (String[] b : bookings) {
-            bookingService.book(b[0], b[1]);
-        }
 
         Object[][] reviews = {
-                {"M001", "L001", 5, "Fantastic yoga session, felt rejuvenated."},
-                {"M002", "L001", 4, "Good pace, instructor was clear."},
-                {"M003", "L001", 5, "Loved it, calm and energising."},
-                {"M004", "L002", 4, "Enjoyed the Zumba energy."},
-                {"M005", "L002", 3, "Was ok, a bit crowded."},
-                {"M006", "L003", 5, "Aquacise was refreshing."},
-                {"M007", "L003", 4, "Great workout in the pool."},
-                {"M008", "L003", 3, "Felt average today."},
-                {"M009", "L003", 5, "Instructor was brilliant."},
-                {"M001", "L004", 4, "Box Fit really challenged me."},
-                {"M002", "L004", 5, "Amazing cardio session."},
-                {"M003", "L005", 4, "Body Blitz was tough but fun."},
-                {"M004", "L005", 2, "A bit too intense for me."},
-                {"M005", "L005", 5, "Loved every minute."},
-                {"M006", "L006", 4, "Solid yoga flow."},
-                {"M007", "L006", 3, "Ok class, room was warm."},
-                {"M008", "L007", 5, "Zumba never disappoints!"},
-                {"M009", "L007", 4, "Great music and moves."},
-                {"M010", "L007", 5, "Best class this month."},
-                {"M001", "L008", 3, "Aquacise alright, wanted more intensity."},
-                {"M002", "L008", 4, "Good water workout."},
-                {"M003", "L009", 5, "Crushed it at Box Fit."},
-                {"M004", "L009", 4, "Instructor explained well."}
+                {5, "Fantastic yoga session, felt rejuvenated."},
+                {4, "Good pace, instructor was clear."},
+                {5, "Loved it, calm and energising."},
+                {4, "Enjoyed the Zumba energy."},
+                {3, "Was ok, a bit crowded."},
+                {5, "Aquacise was refreshing."},
+                {4, "Great workout in the pool."},
+                {3, "Felt average today."},
+                {5, "Instructor was brilliant."},
+                {4, "Box Fit really challenged me."},
+                {5, "Amazing cardio session."},
+                {4, "Body Blitz was tough but fun."},
+                {2, "A bit too intense for me."},
+                {5, "Loved every minute."},
+                {4, "Solid yoga flow."},
+                {3, "Ok class, room was warm."},
+                {5, "Zumba never disappoints!"},
+                {4, "Great music and moves."},
+                {5, "Best class this month."},
+                {3, "Aquacise alright, wanted more intensity."},
+                {4, "Good water workout."},
+                {5, "Crushed it at Box Fit."},
+                {4, "Instructor explained well."}
         };
-        for (Object[] r : reviews) {
-            reviewService.addReview((String) r[0], (String) r[1], (int) r[2], (String) r[3]);
+
+        String[] bookingIds = new String[bookings.length];
+        for (int i = 0; i < bookings.length; i++) {
+            Booking booking = bookingService.book(bookings[i][0], bookings[i][1]);
+            bookingIds[i] = booking.getId();
+        }
+
+        for (int i = 0; i < reviews.length; i++) {
+            bookingService.attend(bookingIds[i], (int) reviews[i][0], (String) reviews[i][1]);
         }
     }
 

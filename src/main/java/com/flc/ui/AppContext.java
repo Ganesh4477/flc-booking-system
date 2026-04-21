@@ -19,8 +19,8 @@ public class AppContext {
     private final ReviewRepository reviewRepository = new ReviewRepository();
 
     private final TimetableService timetableService = new TimetableService(lessonRepository);
-    private final BookingService bookingService = new BookingService(bookingRepository, lessonRepository, memberRepository);
     private final ReviewService reviewService = new ReviewService(reviewRepository, memberRepository, lessonRepository);
+    private final BookingService bookingService = new BookingService(bookingRepository, lessonRepository, memberRepository, reviewService);
     private final ReportService reportService = new ReportService(lessonRepository);
 
     public static AppContext seeded() {

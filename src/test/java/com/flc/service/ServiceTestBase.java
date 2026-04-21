@@ -30,9 +30,9 @@ public abstract class ServiceTestBase {
         bookingRepo = new BookingRepository();
         reviewRepo = new ReviewRepository();
 
-        bookingService = new BookingService(bookingRepo, lessonRepo, memberRepo);
-        timetableService = new TimetableService(lessonRepo);
         reviewService = new ReviewService(reviewRepo, memberRepo, lessonRepo);
+        bookingService = new BookingService(bookingRepo, lessonRepo, memberRepo, reviewService);
+        timetableService = new TimetableService(lessonRepo);
         reportService = new ReportService(lessonRepo);
     }
 

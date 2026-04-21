@@ -24,15 +24,15 @@ class DataSeederIntegrationTest {
     @Test
     void highestIncomeReportRunsOnSeededData() {
         AppContext ctx = AppContext.seeded();
-        var top = ctx.reportService().findHighestIncomeExercise(4);
-        assertTrue(top.isPresent(), "Expected an income leader after 4 weekends");
+        var top = ctx.reportService().findMonthlyHighestIncomeExercise(1);
+        assertTrue(top.isPresent(), "Expected an income leader for Month 1");
         assertTrue(top.get().totalIncome() > 0);
     }
 
     @Test
     void attendanceReportRunsOnSeededData() {
         AppContext ctx = AppContext.seeded();
-        var rows = ctx.reportService().buildAttendanceReport(4);
+        var rows = ctx.reportService().buildMonthlyAttendanceReport(1);
         assertFalse(rows.isEmpty());
     }
 }

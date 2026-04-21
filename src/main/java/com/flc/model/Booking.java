@@ -23,7 +23,7 @@ public class Booking {
         this.id = id.trim();
         this.member = member;
         this.lesson = lesson;
-        this.status = BookingStatus.ACTIVE;
+        this.status = BookingStatus.BOOKED;
         this.createdAt = LocalDateTime.now();
     }
 
@@ -56,7 +56,11 @@ public class Booking {
     }
 
     public boolean isActive() {
-        return status == BookingStatus.ACTIVE;
+        return status == BookingStatus.BOOKED || status == BookingStatus.CHANGED;
+    }
+
+    public boolean isAttended() {
+        return status == BookingStatus.ATTENDED;
     }
 
     @Override

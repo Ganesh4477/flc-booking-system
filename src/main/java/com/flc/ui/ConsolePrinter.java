@@ -107,10 +107,10 @@ public class ConsolePrinter {
         }
     }
 
-    public void printAttendanceReport(List<ReportService.LessonAttendanceRow> rows, int uptoWeekend) {
-        banner("Report 1: Members per Lesson per Day (up to Weekend " + uptoWeekend + ")");
+    public void printAttendanceReport(List<ReportService.LessonAttendanceRow> rows, int month) {
+        banner("Report 1: Members Attended per Lesson per Day (Month " + month + ")");
         out.printf("%-5s %-3s %-9s %-11s %-12s %-8s %-8s%n",
-                "ID", "W#", "Day", "Timeslot", "Exercise", "Members", "AvgRtg");
+                "ID", "W#", "Day", "Timeslot", "Exercise", "Attended", "AvgRtg");
         out.println("-".repeat(62));
         for (ReportService.LessonAttendanceRow r : rows) {
             out.printf("%-5s %-3d %-9s %-11s %-12s %-8d %-8s%n",
@@ -124,8 +124,8 @@ public class ConsolePrinter {
         }
     }
 
-    public void printIncomeReport(List<ReportService.ExerciseIncomeRow> rows, int uptoWeekend) {
-        banner("Report 2: Income per Exercise Type (up to Weekend " + uptoWeekend + ")");
+    public void printIncomeReport(List<ReportService.ExerciseIncomeRow> rows, int month) {
+        banner("Report 2: Income per Exercise Type (Month " + month + ")");
         if (rows.isEmpty()) {
             info("No income recorded yet.");
             return;

@@ -9,6 +9,7 @@ import com.flc.model.Booking;
 import com.flc.model.BookingStatus;
 import com.flc.model.Lesson;
 import com.flc.model.Member;
+import com.flc.model.Review;
 import com.flc.repository.BookingRepository;
 import com.flc.repository.LessonRepository;
 import com.flc.repository.MemberRepository;
@@ -20,14 +21,17 @@ public class BookingService {
     private final BookingRepository bookingRepository;
     private final LessonRepository lessonRepository;
     private final MemberRepository memberRepository;
+    private final ReviewService reviewService;
     private final AtomicLong idSequence = new AtomicLong(1);
 
     public BookingService(BookingRepository bookingRepository,
                           LessonRepository lessonRepository,
-                          MemberRepository memberRepository) {
+                          MemberRepository memberRepository,
+                          ReviewService reviewService) {
         this.bookingRepository = bookingRepository;
         this.lessonRepository = lessonRepository;
         this.memberRepository = memberRepository;
+        this.reviewService = reviewService;
     }
 
     public Booking book(String memberId, String lessonId) {
@@ -76,6 +80,7 @@ public class BookingService {
         oldLesson.removeMember(member);
         newLesson.addMember(member);
         booking.setLesson(newLesson);
+        booking.setStatus(BookingStatus.CHANGED);
         return booking;
     }
 
@@ -87,6 +92,25 @@ public class BookingService {
         }
         booking.getLesson().removeMember(booking.getMember());
         booking.setStatus(BookingStatus.CANCELLED);
+    }
+
+    public Review attend(String bookingId, int ratingValue, String text) {
+        Booking booking = bookingRepository.findById(bookingId)
+                .orElseThrow(() -> new BookingNotFoundException("Booking not found: " + bookingId));
+        BookingStatus status = booking.getStatus();
+        if (status == BookingStatus.CANCELLED) {
+            throw new IllegalStateException("Cannot attend a cancelled booking: " + bookingId);
+        }
+        if (status == BookingStatus.ATTENDED) {
+            throw new IllegalStateException("Booking already marked as attended: " + bookingId);
+        }
+        Review review = reviewService.addReview(
+                booking.getMember().getId(),
+                booking.getLesson().getId(),
+                ratingValue,
+                text);
+        booking.setStatus(BookingStatus.ATTENDED);
+        return review;
     }
 
     public List<Booking> listActiveForMember(String memberId) {
