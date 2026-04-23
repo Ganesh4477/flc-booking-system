@@ -130,15 +130,27 @@ public class ConsolePrinter {
             info("No income recorded yet.");
             return;
         }
-        out.printf("%-15s %-10s %-10s %-12s%n", "Exercise", "UnitPrice", "Attendees", "TotalIncome");
-        out.println("-".repeat(52));
+
+        String currency = "GBP "; // ✅ simple and safe
+
+        out.printf("%-15s %-12s %-10s %-14s%n",
+                "Exercise", "UnitPrice", "Attendees", "TotalIncome");
+        out.println("-".repeat(55));
+
         for (ReportService.ExerciseIncomeRow r : rows) {
-            out.printf("%-15s £%-9.2f %-10d £%-11.2f%n",
-                    r.exerciseName(), r.unitPrice(), r.totalAttendees(), r.totalIncome());
+            out.printf("%-15s %s%-9.2f %-10d %s%-11.2f%n",
+                    r.exerciseName(),
+                    currency, r.unitPrice(),
+                    r.totalAttendees(),
+                    currency, r.totalIncome());
         }
+
         ReportService.ExerciseIncomeRow top = rows.get(0);
         blank();
-        out.printf(">>> Highest income: %s (£%.2f across %d attendees)%n",
-                top.exerciseName(), top.totalIncome(), top.totalAttendees());
+
+        out.printf(">>> Highest income: %s (%s%.2f across %d attendees)%n",
+                top.exerciseName(),
+                currency, top.totalIncome(),
+                top.totalAttendees());
     }
 }
